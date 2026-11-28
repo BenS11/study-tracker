@@ -2,6 +2,10 @@
 
 <small>(* denotes unimplemented commands)</small>
 
+## Notes
+- All arguments should be one word. Quotation marks are currently ignored as parsing simply splits around " ". This is a known issue.
+
+
 ## begin
 
 Starts a new active study session.

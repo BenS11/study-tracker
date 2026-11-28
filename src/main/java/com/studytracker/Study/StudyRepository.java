@@ -4,6 +4,7 @@ import com.studytracker.Utility.StudyLogger;
 
 import java.io.*;
 import java.nio.file.Path;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -213,38 +214,11 @@ public class StudyRepository {
                 .toList();
     }
 
-    /**
-     * Computes the streak for a subject
-     * @param subject the subject
-     * @return the number of days in a row that have been studied
-     */
-    public int getStreak(String subject) {
-        if (completeSessions.isEmpty()) {
-            return 0;
-        }
-        // sorted oldest to newest, go newest to oldest for simplicity
-        List<LocalDate> dateList = completeSessions
-                .stream()
-                .filter(s -> subject == null || s.subject.equals(subject))
-                .map(s -> s.date.toLocalDate())
-                .distinct()
-                .toList()
-                .reversed();
+    public static boolean isWeekend(LocalDate date) {
+        DayOfWeek dayOfWeek = date.getDayOfWeek();
 
-        int streak = 0;
-
-        LocalDate current = LocalDate.now();
-        for (LocalDate date : dateList) {
-            if (date.equals(current)) {
-                streak++;
-            } else {
-                break;
-            }
-
-            current = current.minusDays(1L);
-        }
-
-        return streak;
+        return dayOfWeek.equals(DayOfWeek.SATURDAY)
+                || dayOfWeek.equals(DayOfWeek.SUNDAY);
     }
 
     /**
@@ -335,6 +309,27 @@ public class StudyRepository {
 
     public Path getActivePath() {
         return activePath;
+    }
+
+    public List<StudySession> getStudySessions() {
+        return List.copyOf(completeSessions);
+    }
+
+    /**
+     * Returns all the sessions in the range (inclusive)
+     * @param start Start Date
+     * @param end End Date
+     * @return An immutable list
+     */
+    public List<StudySession> getStudySessions(LocalDate start, LocalDate end) {
+        return completeSessions.stream().filter(session -> {
+            LocalDate date = session.date.toLocalDate();
+            return date.equals(start) || date.equals(end) || (date.isAfter(start) && date.isBefore(end));
+        }).toList();
+    }
+
+    public List<ActiveSession> getActiveSessions() {
+        return List.copyOf(activeSessions);
     }
 
     /**

@@ -4,8 +4,6 @@ import com.studytracker.Display.StudyUserIO;
 import com.studytracker.Statistics.Statistics;
 import picocli.CommandLine;
 
-import java.time.LocalDate;
-
 @CommandLine.Command(
         name = "summary",
         description = "summarizes logged data"
@@ -29,11 +27,20 @@ public class StreakCommand implements Runnable {
             description = "Streak by session"
     )
     private String subject;
+
+    @CommandLine.Option(
+            names = {"-e", "--exclude-weekends"},
+            description = "Whether to exclude weekends"
+    )
+    private boolean excludeWeekends;
+
+
+
     /**
      * Runs this operation.
      */
     @Override
     public void run() {
-        disp.println(stats.streak(subject));
+        disp.println(stats.getStreakSummary(subject, excludeWeekends));
     }
 }

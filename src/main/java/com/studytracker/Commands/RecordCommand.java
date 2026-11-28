@@ -31,13 +31,13 @@ public class RecordCommand implements Runnable {
 
     @CommandLine.Option(
             names = {"-d", "--date-time"},
-            description = "The start time of the session - to begin a session use 'begin'"
+            description = "The start date of the session (yyyy-MM-ddTHH:mm) - to begin a session use 'begin'"
     )
     LocalDateTime startTime;
 
     @CommandLine.Option(
             names = {"-t", "--time"},
-            description = "Session start time (HH:mm)"
+            description = "Session start time (HH:mm) - replaced by the argument for -d if both specified"
     )
     LocalTime todayTime;
 

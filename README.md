@@ -4,7 +4,7 @@ A tool for tracking study time
 
 ## The Problem
 
-I have a difficult time keeping track of my study habits. I would like to know more about how I spend my time, which is why I am building this tool.
+I have difficulty keeping track of my study habits and how I spend my time. I wanted a way to record my study sessions and keep track of my habits over time. This project is an attempt to solve that problem.
 
 ## How It Works
 
@@ -27,28 +27,34 @@ Download the appropriate executable for your operating system.
 
 ### Prerequisites
 - Supported OS (Windows until further notice)
-- That's it! Just run the executable
+- That's it! No further requirements when running using the natively compiled executable
 
 #### Alternative Options
-- Instead of the exe, the user can compile and run the code - requires java 25
-Steps:
+- Instead of the exe, the user can compile and run the code - requires java 25  
+
+##### Steps:
 1. Download a java 25 distribution 
     - I recommend [Eclipse Temurin](https://adoptium.net/temurin/releases)
 2. Clone the repo using `git clone https://github.com/BenS11/study-tracker.git`
     - or download and unzip the zip file from [GitHub](https://github.com/BenS11/study-tracker)
 3. Using the command line, cd into the newly created directory: `cd study-tracker`
 4. Use Gradle to compile and run 
-   - Windows: `./gradlew.bat run`
-   - Mac/Linux: `./gradlew run`
+   - Windows: `./gradlew.bat run --console=plain`
+   - Mac/Linux: `./gradlew run --console=plain`
+   - Note: --console=plain prevents Gradle's dynamic console output from mixing with program output
 
 
 
 ## Usage
 
-All available commands are documented in [Commands.md](docs/Commands.md), or type help in the cli to get started. 
+All available commands are documented in [Commands.md](docs/Commands.md). You can also type help in the CLI to get started. The most commonly used commands are begin {subject} and end, at the beginning and end of the study session. The program does not need to run during this time, but you will need to run exit using exit to save.  
 
-### Notes
-- A directory called .studytracker will be created in the user's home directory.
+Usage Example: ![Usage.png](docs/Usage.png)
+
+
+### Notes - Important!
+- A directory called .study-tracker will be created in the user's home directory.
+- Make sure to exit the application using the exit command, rather than force closing the program. I am working on implementing shutdown hooks, but to be safe and protect your data, use exit.
 ## Roadmap
 
 - [x] CLI Interface

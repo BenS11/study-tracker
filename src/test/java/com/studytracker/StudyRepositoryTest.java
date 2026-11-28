@@ -1,5 +1,6 @@
 package com.studytracker;
 
+import com.studytracker.Statistics.Statistics;
 import com.studytracker.Study.ActiveSession;
 import com.studytracker.Study.StudyRepository;
 import com.studytracker.Study.StudySession;
@@ -66,9 +67,10 @@ public class StudyRepositoryTest {
     @Test
     public void testStreak() {
         addConsecutiveSessionsInStreak(10);
+        Statistics stats = new Statistics(populatedRepo);
 
-        assertEquals(10, populatedRepo.getStreak(null));
-        assertEquals(0, populatedRepo.getStreak("FakeSubject"));
+        assertEquals(10, stats.getStreak(null, false));
+        assertEquals(0, stats.getStreak("FakeSubject", false));
     }
 
     @Test
