@@ -4,6 +4,7 @@ import com.studytracker.Study.StudyRepository;
 import com.studytracker.Study.StudySession;
 import com.studytracker.Utility.DurationFormatter;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -79,6 +80,110 @@ public class Statistics {
         return summary.toString();
     }
 
+    public String dayOfWeekProductivityMessage(String subject) {
+        List<StudySession> completeSessions = repo.getStudySessions();
+
+        HashMap<DayOfWeek, Long> timePerWeekMap = createTimePerWeekMap(subject, completeSessions);
+
+        StringBuilder builder = new StringBuilder();
+        timePerWeekMap.forEach(((dayOfWeek, timeSpentHours) ->{
+            Duration d = Duration.ofSeconds(timeSpentHours);
+            builder.append(dayOfWeek.toString()).append(": ").append(DurationFormatter.formatDuration(d)).append("\n");
+        } ));
+
+        if (builder.isEmpty()) {
+            builder.append("No Time Logged!");
+        } else {
+            String subj = subject == null ? "Unspecified" : subject;
+            builder.insert(0, "Weekly Trends for subject: " + subj + "\n");
+        }
+
+        return builder.toString();
+    }
+
+    private static HashMap<DayOfWeek, Long> createTimePerWeekMap(String subject, List<StudySession> completeSessions) {
+        HashMap<DayOfWeek, Long> timePerWeekMap = new HashMap<>();
+
+        completeSessions.forEach(session -> {
+            if (subject == null || session.subject.equals(subject)) {
+                timePerWeekMap.merge(session.date.getDayOfWeek(), session.duration.toSeconds(), Long::sum);
+            }
+        });
+        return timePerWeekMap;
+    }
+
+    /**
+     * Computes the streak for a subject
+     * @param subject the subject
+     * @param excludeWeekends whether weekends count towards the streak
+     * @return the number of days in a row that have been studied
+     */
+    public int getStreak(String subject, boolean excludeWeekends) {
+
+        List<StudySession> completeSessions = repo.getStudySessions();
+
+        if (completeSessions.isEmpty()) {
+            return 0;
+        }
+        // sorted oldest to newest, go newest to oldest for simplicity
+        List<LocalDate> dateList = completeSessions
+                .stream()
+                .filter(s -> subject == null || s.subject.equals(subject))
+                .map(s -> s.date.toLocalDate())
+                .distinct()
+                .toList()
+                .reversed();
+
+        if (dateList.isEmpty()) {
+            return 0;
+        }
+
+        LocalDate now = LocalDate.now();
+
+        int streak = 0;
+
+        // whether today counts for the streak
+        boolean shouldExcludeToday = excludeWeekends && StudyRepository.isWeekend(now);
+        // if studied today
+        if (dateList.contains(now) && !shouldExcludeToday) {
+            streak++;
+        }
+
+        LocalDate current = now.minusDays(1L);
+
+
+        while (excludeWeekends && StudyRepository.isWeekend(current)) {
+            current = current.minusDays(1L);
+        }
+
+        for (LocalDate date: dateList) {
+            if (date.equals(now)) {
+                continue;
+            }
+
+            // omit weekends if requested
+            if (excludeWeekends && StudyRepository.isWeekend(current)) {
+                while(StudyRepository.isWeekend(current)) {
+                    current = current.minusDays(1L);
+                }
+            }
+
+            if (excludeWeekends && StudyRepository.isWeekend(date)) {
+                continue;
+            }
+
+            if (date.equals(current)) {
+                streak++;
+            } else {
+                break;
+            }
+
+            current = current.minusDays(1L);
+        }
+
+        return streak;
+    }
+
     /**
      * Computes the amount of time spent on each subject
      * @param sessionList The list of study sessions
@@ -101,8 +206,8 @@ public class Statistics {
      * @param subject a subject or null for all subjects
      * @return a formatted streak message
      */
-    public String streak(String subject) {
-        int streak = repo.getStreak(subject);
+    public String getStreakSummary(String subject, boolean weekends) {
+        int streak = getStreak(subject, weekends);
 
         StringBuilder builder = new StringBuilder("Current Streak: ").append(streak).append("\n");
         if (streak > 10) {

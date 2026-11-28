@@ -15,7 +15,7 @@ public class SummaryCommand implements Runnable {
     private final StudyUserIO disp;
 
     /**
-     * Constructs a Summary command - displays the user's streak
+     * Constructs a Summary command - displays a summary of the user's usage
      * @param display The user's display
      * @param stats The statistics service
      */

@@ -59,6 +59,10 @@ public class EditCommand implements Runnable {
             dur = Duration.between(startTime, endTime);
         }
 
+        if (id == null) {
+            display.println("Must provide ID using -i");
+        }
+
 
         boolean success = repo.edit(id, startTime, dur, subject);
 

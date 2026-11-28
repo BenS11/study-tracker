@@ -56,11 +56,12 @@ public class CommandHandler {
         cli.addSubcommand("record", new RecordCommand(repo, display));
         cli.addSubcommand("display", new DisplayCommand(repo, display));
         cli.addSubcommand("delete", new DeleteCommand(repo, display));
-        cli.addSubcommand("help", new CommandLine.HelpCommand());
         cli.addSubcommand("streak", new StreakCommand(display, stats));
         cli.addSubcommand("summary", new SummaryCommand(display, stats));
+        cli.addSubcommand("week", new DayOfWeekCommand(display, stats));
         cli.addSubcommand("edit", new EditCommand(repo, display));
         cli.addSubcommand("reset", new ResetCommand(repo, display));
+        cli.addSubcommand("help", new CommandLine.HelpCommand());
     }
 
     public void run() {
