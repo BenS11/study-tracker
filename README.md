@@ -59,7 +59,7 @@ Usage Example: ![Usage.png](docs/Usage.png)
 
 - [x] CLI Interface
 - [x] Data Storage
-- [x] Study Analysis
+- [x] Statistical Analysis
 - [x] Testing
 - [x] Study Subject Tracking
 - [ ] GUI Interface
